@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mahjong">
+  <meta name="theme-color" content="#0f2a20">
+  <title>Mahjong</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hud">
+    <div class="side left">
+      <button id="btn-menu" class="icon-btn" aria-label="Menü">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+      </button>
+      <div class="info">
+        <div><span id="tiles-left">144</span> <span class="lbl">Steine</span></div>
+        <div><span id="moves-left">0</span> <span class="lbl" id="moves-lbl">Paare frei</span></div>
+      </div>
+    </div>
+    <button class="scores" id="btn-scores" aria-label="Bestenliste">
+      <div class="best-row" aria-label="Bestzeit">
+        <svg class="trophy" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fbe9b0"/><stop offset=".45" stop-color="#e0b65a"/><stop offset="1" stop-color="#9c7127"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#tg)" d="M18 6h28v4h10c0 11-5 18-13 20-2 6-6 9-9 10v8h8c2 0 3 1 3 3v5H19v-5c0-2 1-3 3-3h8v-8c-3-1-7-4-9-10C13 28 8 21 8 10h10V6Zm0 8h-5c1 6 3 10 6 12-1-4-1-8-1-12Zm28 0c0 4 0 8-1 12 3-2 5-6 6-12h-5Z"/>
+          <path fill="#fff6d6" opacity=".55" d="M23 10h4c0 8 1 15 4 20-5-3-8-10-8-20Z"/>
+        </svg>
+        <span id="best">–</span>
+      </div>
+      <div class="time-row"><span id="time">0:00</span><span id="penalty-fx">+30 s</span></div>
+    </button>
+    <div class="side right">
+      <button id="btn-undo" class="icon-btn" aria-label="Rückgängig">
+        <svg viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>
+      </button>
+      <button id="btn-hint" class="icon-btn" aria-label="Tipp">
+        <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg>
+      </button>
+      <button id="btn-shuffle" class="icon-btn" aria-label="Mischen">
+        <svg viewBox="0 0 24 24"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M17 14l3 3-3 3"/><path d="M4 17h3.5c1.7 0 2.7-1.4 3.5-3.2M13 10.2c.8-1.8 1.8-3.2 3.5-3.2H20M17 4l3 3-3 3"/></svg>
+      </button>
+      <button id="btn-new" class="icon-btn" aria-label="Neues Spiel">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><path d="M16.5 3.5v5M14 6h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="stage"><canvas id="board"></canvas><canvas id="fx"></canvas></main>
+
+  <dialog id="menu">
+    <form method="dialog">
+      <h2>Einstellungen</h2>
+      <label class="check"><input id="sound-toggle" type="checkbox" checked> Klang</label>
+      <div class="radio-row stacked">
+        <span class="lbl">Blockierte Steine abdunkeln</span>
+        <label><input type="radio" name="dim" id="dim-0" value="0"> Aus</label>
+        <label><input type="radio" name="dim" id="dim-1" value="1"> Schwach</label>
+        <label><input type="radio" name="dim" id="dim-2" value="2" checked> Mittel</label>
+        <label><input type="radio" name="dim" id="dim-3" value="3"> Stark</label>
+      </div>
+      <label class="check"><input id="numbers-toggle" type="checkbox"> Zahlen in der Ecke der Steine</label>
+      <div class="radio-row">
+        <span class="lbl">Rückseite</span>
+        <label><input type="radio" name="back" id="back-red" value="red" checked> Bordeaux</label>
+        <label><input type="radio" name="back" id="back-jade" value="jade"> Jade</label>
+      </div>
+      <div class="radio-row">
+        <span class="lbl">Motive</span>
+        <label><input type="radio" name="theme" id="theme-classic" value="classic" checked> Klassisch</label>
+        <label><input type="radio" name="theme" id="theme-christian" value="christian"> Christlich</label>
+      </div>
+      <div class="row-btns"><button value="rules" class="small">Spielregeln</button><button id="btn-reset" type="button" class="small">Bestzeiten löschen</button></div>
+      <div class="update">
+        <span id="app-version">Version –</span>
+        <button id="btn-update" class="small" type="button">Nach Updates suchen</button>
+      </div>
+      <p class="hint" id="update-msg"></p>
+      <div class="actions">
+        <button value="cancel" class="ghost">Schließen</button>
+        <button value="save">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="newgame" class="wide">
+    <form method="dialog">
+      <h2>Neues Spiel</h2>
+      <p class="hint center" id="newgame-note">Das laufende Spiel wird dabei beendet.</p>
+      <div class="layouts" id="layout-list"></div>
+      <div class="actions">
+        <button value="cancel" class="ghost">Abbrechen</button>
+        <button value="start">Starten</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="scores">
+    <form method="dialog">
+      <h2>Bestzeiten</h2>
+      <div class="tabs" id="score-tabs"></div>
+      <ol id="score-list" class="score-list"></ol>
+      <div class="stats" id="stats"></div>
+      <div class="actions"><button value="close">Schließen</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="won">
+    <form method="dialog">
+      <h2>Gelöst!</h2>
+      <div class="final" id="final-time">0:00</div>
+      <div class="final-best" id="final-best"></div>
+      <p class="hint center" id="final-detail"></p>
+      <div class="actions">
+        <button value="choose" class="ghost">Andere Form</button>
+        <button value="again">Nochmal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="stuck">
+    <form method="dialog">
+      <h2>Keine Paare mehr</h2>
+      <p class="hint center" id="stuck-msg">Es gibt keine zwei freien Steine mehr, die zusammenpassen.</p>
+      <div class="actions">
+        <button value="undo" class="ghost">Zurück bis lösbar</button>
+        <button value="shuffle">Mischen (+30 s)</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rules" class="wide">
+    <form method="dialog">
+      <h2>So wird gespielt</h2>
+      <div class="rules">
+        <p>Tippe zwei <b>gleiche</b> Steine an – sie verschwinden. Räume so das ganze Brett ab.</p>
+        <p>Es zählen nur <b>freie</b> Steine: Auf ihnen liegt nichts, und links <i>oder</i> rechts ist Platz. Blockierte Steine sind dunkler, höher liegende werfen einen Schatten.</p>
+        <div class="sample" id="sample-free"></div>
+        <p id="rules-bonus">Alle <b>Blumen</b> (rosé) passen zueinander, ebenso alle <b>Jahreszeiten</b> (blau) – egal welches Bild.</p>
+        <div class="sample" id="sample-bonus"></div>
+        <p id="rules-tiles">Es gibt Punkte, Bambus und Zeichen von 1 bis 9, dazu die vier Winde (東 Ost, 南 Süd, 西 West, 北 Nord) und drei Drachen (中 rot, 發 grün, weiß).</p>
+        <p><b>Wertung:</b> Je schneller, desto besser. Ein Tipp oder Mischen kostet 30 Sekunden. Rückgängig ist kostenlos. Jedes Spiel ist lösbar. Lässt sich das Brett nicht mehr ganz abräumen, fragt das Spiel sofort, ob du bis zur letzten lösbaren Stellung zurückgehen oder mischen willst; so lange steht die Uhr still.</p>
+      </div>
+      <div class="actions"><button value="ok">Los geht’s</button></div>
+    </form>
+  </dialog>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;background:#143528">
+<canvas id="c"></canvas>
+<script type="module">
+// Übersicht aller Steine (zum Prüfen der Motive). Aufruf: tiles.html?theme=christian&numbers
+import { tileSprite, shadowSprite, tileMetrics, loadChristianImages } from '../src/render.js';
+await loadChristianImages();
+const q = new URLSearchParams(location.search); const W = +q.get("w") || 96, dpr = +q.get("dpr") || 2, cols = 9, theme = q.get("theme") || "classic";
+const m = tileMetrics(W * dpr);
+const cv = document.getElementById('c');
+const cw = W + 16, ch = W * 1.28 + 24;
+cv.width = cols * cw * dpr + 40; cv.height = 5 * ch * dpr + 40;
+const c = cv.getContext('2d');
+const only = q.get('faces') ? q.get('faces').split(',').map(Number) : null;
+const list = only || [...Array(42).keys()];
+list.forEach((f, idx) => {
+  const col = only ? idx % cols : f < 27 ? f % 9 : (f - 27) % 9, row = only ? Math.floor(idx / cols) : f < 27 ? Math.floor(f / 9) : 3 + Math.floor((f - 27) / 9);
+  const x = 20 + col * cw * dpr, y = 20 + row * ch * dpr;
+  const sh = shadowSprite(W * dpr);
+  c.drawImage(sh, x - sh.pad, y - sh.pad);
+  c.drawImage(tileSprite(f, W * dpr, q.has('numbers'), 'red', theme), x, y);
+});
+document.title = 'ready';
+</script>
