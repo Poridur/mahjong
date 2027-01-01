@@ -605,11 +605,15 @@ function renderScores() {
   document.getElementById('stats').textContent =
     `Gespielt: ${st.played} · Gelöst: ${st.won} (${rate} %) · Serie: ${st.streak} · Beste Serie: ${st.bestStreak}`;
 }
-document.getElementById('btn-scores').addEventListener('click', () => {
-  scoreTab = state.layout;
+// Über dem HUD und aus Menü, „Neues Spiel“ und „Gelöst!“ heraus; liegt dann über dem Fenster
+// und gibt es beim Schließen wieder frei.
+function showScores() {
+  scoreTab = ($newgame.open && chosenLayout) || state.layout; // in „Neues Spiel“ die gewählte Form zeigen
   renderScores();
   $scores.showModal();
-});
+}
+document.getElementById('btn-scores').addEventListener('click', showScores);
+for (const b of document.querySelectorAll('.open-scores')) b.addEventListener('click', showScores);
 
 // ---------- Einstellungen & Regeln ----------
 const $menu = document.getElementById('menu');

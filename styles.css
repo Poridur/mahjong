@@ -177,6 +177,7 @@ dialog:not([open]) { display: none; }
 dialog.wide { max-width: 760px; }
 .center { text-align: center; }
 .row-btns { margin: 6px 0 4px; }
+.row-btns.center { text-align: center; margin-top: 14px; }
 .row-btns button + button { margin-left: 12px; }
 button.small {
   font-family: var(--num); font-weight: 600; font-size: 17px; padding: 10px 16px; border-radius: 999px; cursor: pointer;

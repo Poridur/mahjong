@@ -83,7 +83,7 @@
         <label><input type="radio" name="theme" id="theme-classic" value="classic" checked> Klassisch</label>
         <label><input type="radio" name="theme" id="theme-christian" value="christian"> Christlich</label>
       </div>
-      <div class="row-btns"><button value="rules" class="small">Spielregeln</button><button id="btn-reset" type="button" class="small">Bestzeiten löschen</button></div>
+      <div class="row-btns"><button value="rules" class="small">Spielregeln</button><button type="button" class="small open-scores">Bestenliste</button><button id="btn-reset" type="button" class="small">Bestzeiten löschen</button></div>
       <div class="update">
         <span id="app-version">Version –</span>
         <button id="btn-update" class="small" type="button">Nach Updates suchen</button>
@@ -101,6 +101,7 @@
       <h2>Neues Spiel</h2>
       <p class="hint center" id="newgame-note">Das laufende Spiel wird dabei beendet.</p>
       <div class="layouts" id="layout-list"></div>
+      <div class="row-btns center"><button type="button" class="small open-scores">Bestenliste</button></div>
       <div class="actions">
         <button value="cancel" class="ghost">Abbrechen</button>
         <button value="start">Starten</button>
@@ -124,6 +125,7 @@
       <div class="final" id="final-time">0:00</div>
       <div class="final-best" id="final-best"></div>
       <p class="hint center" id="final-detail"></p>
+      <div class="row-btns center"><button type="button" class="small open-scores">Bestenliste ansehen</button></div>
       <div class="actions">
         <button value="choose" class="ghost">Andere Form</button>
         <button value="again">Nochmal</button>
